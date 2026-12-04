@@ -152,7 +152,13 @@ versions published at least 7 days earlier (`minimumReleaseAge`), with
 - The PWA example keeps `vite-plugin-pwa` 1.2.0 and `workbox-build` 7.4.0.
   `workbox-build` 7.4.1, required by later plugin versions, depends on
   `@trickfilm400/rollup-plugin-off-main-thread`, published without the
-  provenance of earlier versions; the trust policy rejects it.
+  provenance of earlier versions; the trust policy rejects it. Plugin 1.2.0
+  does not declare Vite 8 as a peer, so `test/asset.test.ts` checks that the
+  regenerated service worker precaches the pre-rendered pages.
+- Beasties stays at `^0.5.5`, the tested critical CSS baseline described above;
+  upstream requires `^0.5.7`.
+- `bumpp` is not added: releases use `scripts/package-release.mjs` and the
+  GitHub Release procedure below instead of upstream's `release` script.
 
 Node engines follow jsdom 31: `^22.22.2 || ^24.15.0 || >=26.0.0`, the same as
 upstream. Node 20 is no longer supported, and the CI matrix tests 22.x and LTS.

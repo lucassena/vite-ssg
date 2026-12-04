@@ -41,6 +41,20 @@ describe('multiple-pages', () => {
   })
 })
 
+describe('multiple-pages-pwa', () => {
+  // vite-plugin-pwa 1.2.0 does not declare Vite 8 as a peer, so check the
+  // service worker output instead of relying on the build exiting cleanly.
+  it('regenerates the service worker with the pre-rendered pages', async () => {
+    const dist = 'examples/multiple-pages-pwa/dist'
+    const sw = await fs.readFile(`${dist}/sw.js`, 'utf-8')
+    for (const page of ['index.html', 'b.html', 'nested/deep/a.html'])
+      expect(sw).toContain(`"url": "${page}"`)
+    await expect(fs.stat(`${dist}/manifest.webmanifest`)).resolves.toBeTruthy()
+    const index = await fs.readFile(`${dist}/index.html`, 'utf-8')
+    expect(index).toContain('registerSW.js')
+  })
+})
+
 describe('single-page', () => {
   it('inlines critical CSS in the built page', async () => {
     const file = await fs.readFile('examples/single-page/dist/index.html', 'utf-8')

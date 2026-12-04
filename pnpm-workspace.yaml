@@ -1,6 +1,7 @@
 ignoreWorkspaceRootCheck: true
 # Only resolve versions published at least 7 days ago.
 minimumReleaseAge: 10080
+# Required by @antfu/eslint-config (pnpm/yaml-enforce-settings); there are no exclusions.
 minimumReleaseAgeExcludePrune: true
 trustPolicy: no-downgrade
 strictPeerDependencies: false
