@@ -3,7 +3,7 @@
 Static-site generation for Vue 3 on Vite.
 
 Maintained in [lucassena/vite-ssg](https://github.com/lucassena/vite-ssg), based on
-[upstream Vite SSG](https://github.com/antfu-collective/vite-ssg) v28.3.0.
+[upstream Vite SSG](https://github.com/antfu-collective/vite-ssg) v29.0.0.
 This fork provides Unhead 3 SSR compatibility, output-path validation,
 rendering fixes, and updated critical CSS integration for Vue applications.
 The source also selects native build options for Vite 7/8, with a dedicated
@@ -20,8 +20,8 @@ the package name and import paths remain `vite-ssg`.
 ## Install
 
 Use a supported Node.js LTS release that satisfies the chosen distribution's
-`engines` and peer dependencies. The source supports Node.js 20.19+ on the
-20.x line or 22.12+ on later lines, uses Unhead 3, and supports optional
+`engines` and peer dependencies. The source supports Node.js 22.22.2+ on the
+22.x line, 24.15.0+ on the 24.x line, or 26+, uses Unhead 3, and supports optional
 Beasties `^0.5.5`.
 Vite peers start at 7.3.1 and include Vite 8; engines and peers are preserved
 from source to runtime package.
@@ -32,7 +32,7 @@ dependency requirements.
 
 Choose a published prerelease from this repository with an uploaded runtime
 package asset. Replace `VERSION` below with the exact fork version (for example,
-`28.3.0-fork.4`) and verify `SHA256SUMS`. Automatic source-code archives are not
+`29.0.0-fork.1`) and verify `SHA256SUMS`. Automatic source-code archives are not
 the prebuilt runtime package. A version on this source branch does not mean its
 Release has been published yet: check the Release assets before installing.
 
@@ -155,8 +155,8 @@ Install it with:
 pnpm add -D beasties@^0.5.5
 ```
 
-This fork supports Beasties `^0.5.5`. Use Node.js 20.19+ on the 20.x line,
-or 22.12+ on later lines, matching the package engines.
+This fork supports Beasties `^0.5.5`. Use Node.js 22.22.2+ on the 22.x line,
+24.15.0+ on the 24.x line, or 26+, matching the package engines.
 Critical CSS generation will automatically be enabled for you.
 
 To configure `beasties`, pass [its options](https://github.com/danielroe/beasties#usage) into `ssgOptions.beastiesOptions` in `vite.config.ts`:
@@ -320,7 +320,9 @@ export const createApp = ViteSSG(
   },
   {
     transformState(state) {
-      return import.meta.env.SSR ? devalue(state) : state
+      return import.meta.env.SSR
+        ? devalue(state)
+        : state
     },
   },
 )

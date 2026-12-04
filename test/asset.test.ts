@@ -41,12 +41,28 @@ describe('multiple-pages', () => {
   })
 })
 
+describe('multiple-pages-pwa', () => {
+  // vite-plugin-pwa 1.2.0 does not declare Vite 8 as a peer, so check the
+  // service worker output instead of relying on the build exiting cleanly.
+  it('regenerates the service worker with the pre-rendered pages', async () => {
+    const dist = 'examples/multiple-pages-pwa/dist'
+    const sw = await fs.readFile(`${dist}/sw.js`, 'utf-8')
+    for (const page of ['index.html', 'b.html', 'nested/deep/a.html'])
+      expect(sw).toContain(`"url": "${page}"`)
+    await expect(fs.stat(`${dist}/manifest.webmanifest`)).resolves.toBeTruthy()
+    const index = await fs.readFile(`${dist}/index.html`, 'utf-8')
+    expect(index).toContain('registerSW.js')
+  })
+})
+
 describe('single-page', () => {
   it('inlines critical CSS in the built page', async () => {
     const file = await fs.readFile('examples/single-page/dist/index.html', 'utf-8')
     const dom = new JSDOM(file)
     try {
-      const critical = [...dom.window.document.querySelectorAll('style')].map(style => style.textContent).join('\n')
+      const critical = [
+        ...dom.window.document.querySelectorAll('style'),
+      ].map(style => style.textContent).join('\n')
       expect(critical).toContain('#app')
       expect(critical).toMatch(/padding:\s*4em 8em/)
       expect(critical).toMatch(/font-family:\s*sans-serif/)
@@ -61,12 +77,14 @@ describe('single-page', () => {
     const { document } = new JSDOM(file).window
     expect(document.title).toBe('Hello World')
     expect(document.querySelectorAll('title')).toHaveLength(1)
-    expect(document.documentElement.lang).toBe('en')
+    expect(document.documentElement.lang).toBe('sv')
     expect(document.body.className).toBe('single-page')
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe('A single page example')
     expect(document.body.firstElementChild?.id).toBe('body-open')
     expect(document.querySelector('#body-close')?.parentElement).toBe(document.body)
-    expect([...document.body.querySelectorAll('script')].at(-1)?.id).toBe('body-close')
+    expect([
+      ...document.body.querySelectorAll('script'),
+    ].at(-1)?.id).toBe('body-close')
     expect(document.querySelector('#app')?.textContent).toContain('Hello')
   })
 })

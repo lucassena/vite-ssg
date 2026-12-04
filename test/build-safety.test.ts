@@ -44,8 +44,12 @@ async function withProject(run: (root: string) => Promise<void>, container = '<d
 describe('build output safety', () => {
   it.each([false, true])('uses native bundler options and preserves custom options (custom=%s)', async (custom) => {
     await withProject(async (root) => {
-      const key = Number.parseInt(viteVersion, 10) >= 8 ? 'rolldownOptions' : 'rollupOptions'
-      const otherKey = key === 'rolldownOptions' ? 'rollupOptions' : 'rolldownOptions'
+      const key = Number.parseInt(viteVersion, 10) >= 8
+        ? 'rolldownOptions'
+        : 'rollupOptions'
+      const otherKey = key === 'rolldownOptions'
+        ? 'rollupOptions'
+        : 'rolldownOptions'
       const builds: boolean[] = []
       const firstBuild = buildOptionKeys.length
       await build({ beastiesOptions: false }, {
@@ -54,30 +58,37 @@ describe('build output safety', () => {
         logLevel: 'silent',
         build: custom
           ? {
-              [key]: { output: { assetFileNames: 'custom/[name][extname]' }, treeshake: false },
+              [key]: {
+                output: { assetFileNames: 'custom/[name][extname]' },
+                treeshake: false,
+              },
             }
           : {},
-        plugins: [{
-          name: 'assert-native-bundler-options',
-          config(config) {
-            const options = config.build?.[key]
-            if (!config.build?.ssrManifest && !config.build?.ssr)
-              return
-            expect(options).toBeDefined()
-            if (config.build?.ssr) {
-              expect(options?.output).toMatchObject({ entryFileNames: '[name].mjs', format: 'esm' })
-              builds.push(true)
-            }
-            else {
-              expect(options?.input).toMatchObject({ app: join(root, 'index.html') })
-              builds.push(false)
-            }
-            if (custom) {
-              expect(options?.treeshake).toBe(false)
-              expect(options?.output).toMatchObject({ assetFileNames: 'custom/[name][extname]' })
-            }
+        plugins: [
+          {
+            name: 'assert-native-bundler-options',
+            config(config) {
+              const options = config.build?.[key]
+              if (!config.build?.ssrManifest && !config.build?.ssr)
+                return
+              expect(options).toBeDefined()
+              if (config.build?.ssr) {
+                expect(options?.output).toMatchObject({ entryFileNames: '[name].mjs', format: 'esm' })
+                builds.push(true)
+              }
+              else {
+                expect(options?.input).toMatchObject({
+                  app: join(root, 'index.html'),
+                })
+                builds.push(false)
+              }
+              if (custom) {
+                expect(options?.treeshake).toBe(false)
+                expect(options?.output).toMatchObject({ assetFileNames: 'custom/[name][extname]' })
+              }
+            },
           },
-        }],
+        ],
       })
       expect(builds).toEqual([false, true])
       const keys = buildOptionKeys.slice(firstBuild)
@@ -101,7 +112,9 @@ describe('build output safety', () => {
         onFinished: () => { finished = true },
       }, { root, configFile: false, logLevel: 'silent' })).rejects.toThrow('output directory')
       expect(finished).toBe(false)
-      await expect(fs.stat(join(root, dirStyle === 'flat' ? 'escaped.html' : 'escaped'))).rejects.toMatchObject({ code: 'ENOENT' })
+      await expect(fs.stat(join(root, dirStyle === 'flat'
+        ? 'escaped.html'
+        : 'escaped'))).rejects.toMatchObject({ code: 'ENOENT' })
     })
   }, 30_000)
 
@@ -198,11 +211,15 @@ describe('preload links', () => {
       existing.setAttribute('disabled', '')
     document.head.appendChild(existing)
 
-    const manifest = { entry: ['/style.css'] }
+    const manifest = {
+      entry: ['/style.css'],
+    }
     renderPreloadLinks(document, new Set(['entry']), manifest)
     renderPreloadLinks(document, new Set(['entry']), manifest)
 
-    const links = [...document.querySelectorAll('link[rel="stylesheet"]')]
+    const links = [
+      ...document.querySelectorAll('link[rel="stylesheet"]'),
+    ]
     expect(links.length).toBe(2)
     expect(existing.parentElement === document.head).toBe(true)
     const generated = links.find(link => link !== existing)!
@@ -214,49 +231,73 @@ describe('preload links', () => {
   it.each(['Stylesheet', 'STYLESHEET', ' stylesheet '])('recognizes stylesheet relation %j', (rel) => {
     const { document } = new JSDOM('<head><link href="/style.css"></head>').window
     document.querySelector('link')!.setAttribute('rel', rel)
-    renderPreloadLinks(document, new Set(['entry']), { entry: ['/style.css'] })
+    renderPreloadLinks(document, new Set(['entry']), {
+      entry: ['/style.css'],
+    })
     expect(document.querySelectorAll('link').length).toBe(1)
   })
 
   it('preserves unconditional CSS alongside a mixed-case conditional stylesheet', () => {
     const { document } = new JSDOM('<head><link rel="StyleSheet" href="/style.css" media="print"></head>').window
-    renderPreloadLinks(document, new Set(['entry']), { entry: ['/style.css'] })
+    renderPreloadLinks(document, new Set(['entry']), {
+      entry: ['/style.css'],
+    })
     expect(document.querySelectorAll('link').length).toBe(2)
     expect(document.querySelectorAll('link')[1].hasAttribute('media')).toBe(false)
   })
 
   it('does not suppress unconditional CSS for alternate stylesheets', () => {
     const { document } = new JSDOM('<head><link rel="alternate stylesheet" href="/style.css" title="Alternative"></head>').window
-    renderPreloadLinks(document, new Set(['entry']), { entry: ['/style.css'] })
+    renderPreloadLinks(document, new Set(['entry']), {
+      entry: ['/style.css'],
+    })
     expect(document.querySelectorAll('link').length).toBe(2)
   })
 
   it('recognizes mixed-case modulepreload relations', () => {
     const { document } = new JSDOM('<head><link rel="ModulePreload" href="/app.js"></head>').window
-    renderPreloadLinks(document, new Set(['entry']), { entry: ['/app.js'] })
+    renderPreloadLinks(document, new Set(['entry']), {
+      entry: ['/app.js'],
+    })
     expect(document.querySelectorAll('link').length).toBe(1)
   })
 
   it.each(['', 'all', ' ALL '])('deduplicates enabled unconditional CSS with media=%j', (media) => {
     const { document } = new JSDOM('<head><link rel="stylesheet" href="/style.css"></head>').window
     document.querySelector('link')!.setAttribute('media', media)
-    renderPreloadLinks(document, new Set(['entry']), { entry: ['/style.css'] })
+    renderPreloadLinks(document, new Set(['entry']), {
+      entry: ['/style.css'],
+    })
     expect(document.querySelectorAll('link[rel="stylesheet"]').length).toBe(1)
   })
 
   it('deduplicates existing links by both href and relation without selector interpolation', () => {
     const file = `/assets/it's[quoted].js`
     const { document } = new JSDOM('<head></head>', { url: 'https://example.test' }).window
-    for (const [rel, href] of [['modulepreload', file], ['stylesheet', '/style.css'], ['prefetch', '/other.js']]) {
+    for (const [rel, href] of [
+      ['modulepreload', file],
+      ['stylesheet', '/style.css'],
+      ['prefetch', '/other.js'],
+    ]) {
       const link = document.createElement('link')
       link.setAttribute('rel', rel)
       link.setAttribute('href', href)
       document.head.appendChild(link)
     }
-    const manifest = { entry: [file, '/style.css', '/other.js', '/new.css'], shared: [file, '/new.css'] }
+    const manifest = {
+      entry: [
+        file,
+        '/style.css',
+        '/other.js',
+        '/new.css',
+      ],
+      shared: [file, '/new.css'],
+    }
     renderPreloadLinks(document, new Set(['entry', 'shared']), manifest)
     renderPreloadLinks(document, new Set(['entry']), manifest)
-    const links = [...document.querySelectorAll('link')]
+    const links = [
+      ...document.querySelectorAll('link'),
+    ]
     expect(links.filter(link => link.getAttribute('href') === file)).toHaveLength(1)
     expect(links.filter(link => link.getAttribute('href') === '/style.css')).toHaveLength(1)
     expect(links.filter(link => link.getAttribute('href') === '/new.css')).toHaveLength(1)

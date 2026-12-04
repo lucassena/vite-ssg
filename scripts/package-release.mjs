@@ -31,7 +31,12 @@ try {
   execFileSync('pnpm', ['pack', '--pack-destination', raw], { cwd: root, stdio: 'pipe' })
   const archives = readdirSync(raw).filter(file => file.endsWith('.tgz'))
   assert.equal(archives.length, 1)
-  execFileSync('tar', ['-xzf', join(raw, archives[0]), '-C', stage])
+  execFileSync('tar', [
+    '-xzf',
+    join(raw, archives[0]),
+    '-C',
+    stage,
+  ])
   const packageRoot = join(stage, 'package')
   const manifestPath = join(packageRoot, 'package.json')
   const packed = JSON.parse(readFileSync(manifestPath, 'utf8'))
@@ -65,7 +70,13 @@ try {
   const serialized = `${JSON.stringify(manifest, null, 2)}\n`
   assert.ok(!/catalog:|workspace:/.test(serialized), 'All catalog ranges must be resolved')
   writeFileSync(manifestPath, serialized)
-  for (const file of ['README.md', 'FORK.md', 'CONTRIBUTING.md', 'LICENSE', 'bin/vite-ssg.js'])
+  for (const file of [
+    'README.md',
+    'FORK.md',
+    'CONTRIBUTING.md',
+    'LICENSE',
+    'bin/vite-ssg.js',
+  ])
     assert.ok(existsSync(join(packageRoot, file)), `Missing package file: ${file}`)
   chmodSync(join(packageRoot, 'bin/vite-ssg.js'), 0o755)
   const tar = execFileSync('tar', [
@@ -94,9 +105,18 @@ try {
     artifact,
     sha256,
     dirty,
-    toolchain: { node: process.versions.node, zlib: process.versions.zlib, pnpm: execFileSync('pnpm', ['--version'], { cwd: root, encoding: 'utf8' }).trim() },
+    toolchain: {
+      node: process.versions.node,
+      zlib: process.versions.zlib,
+      pnpm: execFileSync('pnpm', ['--version'], { cwd: root, encoding: 'utf8' }).trim(),
+    },
   }, null, 2)}\n`)
-  console.log(JSON.stringify({ version: manifest.version, sourceCommit, artifact, sha256 }))
+  console.log(JSON.stringify({
+    version: manifest.version,
+    sourceCommit,
+    artifact,
+    sha256,
+  }))
 }
 finally {
   rmSync(temporary, { recursive: true, force: true })

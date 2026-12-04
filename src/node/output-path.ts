@@ -12,7 +12,9 @@ export async function resolveOutputFile(out: string, filename: string, canonical
   const root = resolve(out)
   const destination = resolve(root, normalized)
   const nativeAbsolute = isAbsolute(normalized)
-  const pathWithoutRoot = nativeAbsolute ? normalized.slice(parse(normalized).root.length) : normalized
+  const pathWithoutRoot = nativeAbsolute
+    ? normalized.slice(parse(normalized).root.length)
+    : normalized
   const invalidPath = () => new Error(`Invalid output filename ${JSON.stringify(filename)}: must stay inside the output directory`)
 
   const hasWindowsAlias = normalized.split('/').some(part => part !== '.' && part !== '..' && /[. ]$/.test(part))
@@ -36,7 +38,9 @@ export async function resolveOutputFile(out: string, filename: string, canonical
     }
   }
   const realRoot = canonicalRoot ?? await fs.realpath(root)
-  const realAncestor = ancestor === root ? realRoot : await fs.realpath(ancestor)
+  const realAncestor = ancestor === root
+    ? realRoot
+    : await fs.realpath(ancestor)
   if (!isContained(realRoot, realAncestor))
     throw invalidPath()
   const existing = await fs.stat(realAncestor)

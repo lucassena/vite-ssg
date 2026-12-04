@@ -32,7 +32,9 @@ function DefaultIncludedRoutes(paths: string[], _routes: Readonly<RouteRecordRaw
 
 export async function build(ssgOptions: Partial<ViteSSGOptions> = {}, viteConfig: InlineConfig = {}) {
   // Use the native option name without dropping support for older Vite releases.
-  const bundlerOptionsKey = Number.parseInt(viteVersion, 10) >= 8 ? 'rolldownOptions' : 'rollupOptions'
+  const bundlerOptionsKey = Number.parseInt(viteVersion, 10) >= 8
+    ? 'rolldownOptions'
+    : 'rollupOptions'
   const nodeEnv = process.env.NODE_ENV || 'production'
   const mode = process.env.MODE || ssgOptions.mode || nodeEnv
   const config = await resolveConfig(viteConfig, 'build', mode, nodeEnv)
@@ -42,7 +44,9 @@ export async function build(ssgOptions: Partial<ViteSSGOptions> = {}, viteConfig
   const ssgOutTempFolder = resolve(root, '.vite-ssg-temp')
   const ssgOut = resolve(ssgOutTempFolder, Math.random().toString(36).substring(2, 12))
   const outDir = config.build.outDir || 'dist'
-  const out = isAbsolute(outDir) ? outDir : resolve(root, outDir)
+  const out = isAbsolute(outDir)
+    ? outDir
+    : resolve(root, outDir)
 
   const mergedOptions = Object.assign({}, config.ssgOptions || {}, ssgOptions)
   const {
@@ -189,7 +193,9 @@ export async function build(ssgOptions: Partial<ViteSSGOptions> = {}, viteConfig
 
       // render head using Unhead's SSR renderer
       const template = jsdom.serialize()
-      const html = head ? transformHtmlTemplate(head as ReturnType<typeof createHead>, template) : template
+      const html = head
+        ? transformHtmlTemplate(head as ReturnType<typeof createHead>, template)
+        : template
       let transformed = (await onPageRendered?.(route, html, appCtx)) || html
       if (beasties)
         transformed = await beasties.process(transformed)
@@ -223,7 +229,9 @@ export async function build(ssgOptions: Partial<ViteSSGOptions> = {}, viteConfig
   try {
     const results = await Promise.allSettled(pageTasks)
     const failures = results.flatMap((result, index) => result.status === 'rejected'
-      ? [{ route: routesPaths[index], reason: result.reason }]
+      ? [
+          { route: routesPaths[index], reason: result.reason },
+        ]
       : [])
     if (failures.length === 1)
       throw failures[0].reason
@@ -255,7 +263,9 @@ async function detectEntry(root: string) {
   // eslint-disable-next-line regexp/no-super-linear-backtracking
   const scriptSrcReg = /<script.*?src=["'](.+?)["'](?!<).*>\s*<\/script>/gi
   const html = await fs.readFile(resolve(root, 'index.html'), 'utf-8')
-  const scripts = [...html.matchAll(scriptSrcReg)]
+  const scripts = [
+    ...html.matchAll(scriptSrcReg),
+  ]
   const [, entry] = scripts.find((matchResult) => {
     const [script] = matchResult
     const [, scriptType] = script.match(/.*\stype=(?:'|")?([^>'"\s]+)/i) || []
@@ -309,8 +319,7 @@ async function renderHTML({
         && node?.type === html5Parser.SyntaxKind.Tag
         && Array.isArray(node.attributes)
         && node.attributes.length > 0
-        && node.attributes.some(attr => attr.name.value === 'id' && attr.value?.value === rootContainerId)
-      ) {
+        && node.attributes.some(attr => attr.name.value === 'id' && attr.value?.value === rootContainerId)) {
         const attributesStringified = node.attributes.map(attribute => indexHTML.slice(attribute.start, attribute.end)).join(' ')
         const indexHTMLBefore = indexHTML.slice(0, node.start)
         const indexHTMLAfter = indexHTML.slice(node.end)

@@ -21,7 +21,12 @@ it.skipIf(process.platform !== 'linux')('packages a complete runtime with source
     const digest = createHash('sha256').update(bytes).digest('hex')
     expect(provenance.sha256).toBe(digest)
     expect(await fs.readFile(join(output, 'SHA256SUMS'), 'utf8')).toBe(`${digest}  ${provenance.artifact}\n`)
-    execFileSync('tar', ['-xzf', join(output, provenance.artifact), '-C', output])
+    execFileSync('tar', [
+      '-xzf',
+      join(output, provenance.artifact),
+      '-C',
+      output,
+    ])
     const repeated = join(output, 'repeated')
     execFileSync(process.execPath, ['scripts/package-release.mjs', repeated, '--allow-dirty'], { cwd: root })
     expect(await fs.readFile(join(repeated, provenance.artifact))).toEqual(bytes)
@@ -37,8 +42,16 @@ it.skipIf(process.platform !== 'linux')('packages a complete runtime with source
     expect(manifest.sourceDirty).toBe(provenance.dirty)
     expect(provenance.toolchain.node).toBe(process.versions.node)
     expect(provenance.toolchain.zlib).toBe(process.versions.zlib)
-    expect(provenance.toolchain.pnpm).toBe('10.28.2')
-    for (const file of ['README.md', 'FORK.md', 'CONTRIBUTING.md', 'LICENSE', manifest.main, manifest.types, manifest.bin['vite-ssg']])
+    expect(provenance.toolchain.pnpm).toBe('10.34.9')
+    for (const file of [
+      'README.md',
+      'FORK.md',
+      'CONTRIBUTING.md',
+      'LICENSE',
+      manifest.main,
+      manifest.types,
+      manifest.bin['vite-ssg'],
+    ])
       expect((await fs.stat(join(packedRoot, file))).isFile()).toBe(true)
     expect((await fs.stat(join(packedRoot, manifest.bin['vite-ssg']))).mode & 0o111).not.toBe(0)
     for (const file of await fs.readdir(join(packedRoot, 'dist'), { recursive: true })) {
@@ -65,8 +78,18 @@ it.skipIf(process.platform !== 'linux').each(['tracked', 'untracked'])('rejects 
     const git = (args: string[]) => execFileSync('git', args, { cwd: fixture, stdio: 'pipe' })
     git(['init', '-q'])
     git(['add', '.'])
-    git(['-c', 'user.name=Release Test', '-c', 'user.email=release-test@example.invalid', 'commit', '-qm', 'fixture'])
-    await fs.writeFile(join(fixture, kind === 'tracked' ? 'README.md' : 'untracked.txt'), 'Uncommitted source')
+    git([
+      '-c',
+      'user.name=Release Test',
+      '-c',
+      'user.email=release-test@example.invalid',
+      'commit',
+      '-qm',
+      'fixture',
+    ])
+    await fs.writeFile(join(fixture, kind === 'tracked'
+      ? 'README.md'
+      : 'untracked.txt'), 'Uncommitted source')
     const result = spawnSync(process.execPath, ['scripts/package-release.mjs'], { cwd: fixture, encoding: 'utf8' })
     expect(result.status).not.toBe(0)
     expect(result.stderr).toContain('Refusing to package a dirty checkout')
