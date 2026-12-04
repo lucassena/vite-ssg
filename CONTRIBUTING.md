@@ -8,7 +8,7 @@ descriptions, and keep changes applicable to different Vue applications.
 ## Development
 
 Use a supported Node.js LTS release satisfying `package.json` and the pinned
-pnpm version in `packageManager` (currently 10.28.2).
+pnpm version in `packageManager` (currently 10.34.9).
 
 ```sh
 git clone https://github.com/lucassena/vite-ssg.git

@@ -8,7 +8,7 @@ import process from 'node:process'
 
 const output = resolve(process.argv[2] || 'release-output')
 const viteVersion = process.argv[3]
-assert.ok(['7.3.7', '8.3.5'].includes(viteVersion), 'Choose a tested Vite version')
+assert.ok(['7.3.8', '8.4.0'].includes(viteVersion), 'Choose a tested Vite version')
 const provenance = JSON.parse(readFileSync(join(output, 'release-manifest.json'), 'utf8'))
 assert.equal(provenance.dirty, false, 'Test a clean release artifact')
 const archive = join(output, provenance.artifact)
@@ -29,12 +29,12 @@ try {
     name: 'installed-release-smoke',
     private: true,
     type: 'module',
-    packageManager: 'pnpm@10.28.2',
+    packageManager: 'pnpm@10.34.9',
     dependencies: {
       'vite-ssg': `file:${archive}`,
       'vite': viteVersion,
-      'vue': '3.5.27',
-      'vue-router': '5.0.2',
+      'vue': '3.5.46',
+      'vue-router': '5.5.3',
       '@unhead/vue': '3.4.3',
       'beasties': '0.5.5',
     },
@@ -72,7 +72,10 @@ try {
   assert.equal(manifest.devDependencies, undefined)
   const log = run(['exec', 'vite-ssg', 'build'], 120_000).toString()
   assert.ok(log.includes('Critical CSS generation enabled'), 'Use the installed Beasties peer')
-  for (const [file, text] of [['index.html', 'Packed home'], ['about.html', 'Packed about']]) {
+  for (const [file, text] of [
+    ['index.html', 'Packed home'],
+    ['about.html', 'Packed about'],
+  ]) {
     const html = readFileSync(join(fixture, 'dist', file), 'utf8')
     assert.ok(html.includes(text), 'Render route content from the installed runtime')
     assert.match(html, /<title>Installed artifact<\/title>/)
@@ -82,7 +85,13 @@ try {
     assert.ok(html.includes('packed'), 'Serialize the initial state')
   }
   assert.equal(createHash('sha256').update(readFileSync(archive)).digest('hex'), provenance.sha256)
-  console.log(JSON.stringify({ vite: vite.version, package: manifest.version, routes: 2, installedTarball: true, criticalCss: true }))
+  console.log(JSON.stringify({
+    vite: vite.version,
+    package: manifest.version,
+    routes: 2,
+    installedTarball: true,
+    criticalCss: true,
+  }))
 }
 finally {
   rmSync(fixture, { recursive: true, force: true })

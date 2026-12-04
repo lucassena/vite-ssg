@@ -33,7 +33,9 @@ describe('critical CSS integration', () => {
     for (const [index, output] of outputs.entries()) {
       const dom = new JSDOM(output)
       try {
-        const critical = [...dom.window.document.querySelectorAll('style')].map(style => style.textContent).join('\n')
+        const critical = [
+          ...dom.window.document.querySelectorAll('style'),
+        ].map(style => style.textContent).join('\n')
         expect(critical.match(/\.page-\d+(?=\s*\{)/g), `page ${index}`).toEqual([`.page-${index}`])
         expect(critical).not.toContain('.unused')
       }
@@ -61,7 +63,9 @@ describe('critical CSS integration', () => {
       </head><body><div class="used" data-value="a&amp;b">Styled page</div></body></html>`)
     // Inert parsing avoids jsdom's CSSOM rejecting a valid '&' in an attribute selector.
     const document = JSDOM.fragment(output)
-    const critical = [...document.querySelectorAll('style')].map(style => style.textContent).join('\n')
+    const critical = [
+      ...document.querySelectorAll('style'),
+    ].map(style => style.textContent).join('\n')
     expect(critical).toContain('.used{')
     expect(critical).not.toContain('.unused')
     expect(critical).toContain('@font-face')
